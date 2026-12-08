@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Narmada - Pollution Clue Finder</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f8fb;color:#1a1a1a;line-height:1.4}
+header{background:#0369a1;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+button{background:#0369a1;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.95rem;margin:0 6px 6px 0}
+button.on{background:#0c4a6e}
+.result{border-left:4px solid #0369a1;background:#eef6fb;padding:10px 12px;border-radius:4px;margin-top:12px}
+select{width:100%;padding:6px;font-size:.95rem;border:1px solid #cbd5e1;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+<h1>Pollution Clue Finder</h1>
+<p>Project Narmada - tap what you see at the water, and get possible causes to check</p>
+</header>
+<main>
+<div class="card note"><strong>Possible causes only.</strong> This is a simple guide, not a test. Only a lab test can confirm water quality. Do not drink, bathe in or eat anything from water that looks or smells wrong.</div>
+
+<div class="card">
+<h3>What do you see?</h3>
+<div id="clues"></div>
+<div id="result" class="result" aria-live="polite">Tap one or more signs above.</div>
+</div>
+
+<div class="card">
+<h3>Quick question box</h3>
+<label for="q">Choose a question</label>
+<select id="q" onchange="answer()">
+<option value="">Choose...</option>
+<option value="0">What does a river need to stay healthy?</option>
+<option value="1">Why does low oxygen harm fish?</option>
+<option value="2">What is a drain outflow?</option>
+<option value="3">What can I do as a citizen?</option>
+</select>
+<p id="ans" class="result" aria-live="polite"></p>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const CLUES = [
+  { name: 'Foul smell', cause: 'Untreated sewage or drain water, or rotting waste on the bank. Check for a drain or pipe nearby.' },
+  { name: 'Dark or grey water', cause: 'Sewage, waste water, or silt washed in after rain. A discharge upstream is possible.' },
+  { name: 'Foam on the surface', cause: 'Detergent or soap from washing, or sewage with a lot of organic matter.' },
+  { name: 'Dead fish or animals', cause: 'Low oxygen or a harmful discharge is possible. Report it quickly and do not eat any dead fish.' },
+  { name: 'Plastic and waste floating', cause: 'Dumping on the bank, or waste carried by the flow from upstream.' },
+  { name: 'Pipe or drain flowing in', cause: 'A drain or sewer may be discharging into the river. Note the exact place.' }
+];
+const QA = [
+  'A healthy river has enough dissolved oxygen for fish and insects, clean flow, plants along the banks, and no regular dumping of sewage or waste.',
+  'Fish breathe oxygen dissolved in water. When microbes use up the oxygen to break down waste, the water can become too low in oxygen for fish to survive.',
+  'A drain outflow is the place where a drain, nala or sewer pipe empties into a river or lake. Outflows are often the first place to look for pollution.',
+  'You can note what you see with a time and place, report it through the official channel, avoid dumping waste near water, and encourage neighbours to use the right bins.'
+];
+const chosen = new Set();
+$('clues').innerHTML = CLUES.map((c, i) => '<button id="c' + i + '" onclick="toggle(' + i + ')">' + c.name + '</button>').join('');
+function toggle(i) {
+  if (chosen.has(i)) chosen.delete(i); else chosen.add(i);
+  $('c' + i).classList.toggle('on', chosen.has(i));
+  show();
+}
+function show() {
+  if (chosen.size === 0) { $('result').textContent = 'Tap one or more signs above.'; return; }
+  const lines = [...chosen].sort().map(i => '- ' + CLUES[i].name + ': ' + CLUES[i].cause);
+  $('result').innerHTML = '<strong>Possible causes to check:</strong><br>' + lines.join('<br>') +
+    '<br><br>Next step: note the place and time, and report it through the official channel: [add official reporting channel].';
+}
+function answer() {
+  const v = $('q').value;
+  $('ans').textContent = v === '' ? '' : QA[parseInt(v, 10)];
+}
+</script>
+</body>
+</html>
